@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LibraTrack - Library Management System Frontend</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f7f8;
+    margin: 0; padding: 0;
+    color: #333;
+  }
+  header {
+    background: #004d99;
+    color: white;
+    padding: 1rem;
+    text-align: center;
+  }
+  main {
+    max-width: 1100px;
+    margin: 1rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+  h2 {
+    border-bottom: 2px solid #004d99;
+    padding-bottom: 0.3rem;
+    margin-top: 0;
+  }
+  section {
+    background: white;
+    border-radius: 5px;
+    padding: 1rem 1.5rem 2rem 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.13);
+  }
+  label {
+    display: block;
+    margin: 0.5rem 0 0.1rem 0;
+  }
+  input[type=text], input[type=email], input[type=password], input[type=date], select {
+    width: 100%;
+    padding: 0.35rem;
+    margin-bottom: 1rem;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+  button {
+    background: #004d99;
+    border: none;
+    color: white;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: background 0.3s;
+  }
+  button:hover {
+    background: #003366;
+  }
+  .flex-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .flex-row > div {
+    flex: 1;
+    min-width: 280px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 0.3rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid #ddd;
+    vertical-align: middle;
+  }
+  th {
+    background: #f0f0f0;
+  }
+  .overdue {
+    color: red;
+    font-weight: bold;
+  }
+  .logged-in-info {
+    text-align: right;
+    color: #666;
+    margin-bottom: 1rem;
+  }
+  .hidden {
+    display: none;
+  }
+  .error {
+    color: #cc0000;
+    margin-bottom: 1rem;
+  }
+  .success {
+    color: #007700;
+    margin-bottom: 1rem;
+  }
+  .small-btn {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.85rem;
+    border-radius: 3px;
+  }
+  nav {
+    background: #003366;
+    padding: 0.6rem 1rem;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  nav button {
+    background: #FF4136;
+    font-size: 0.9rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 3px;
+  }
+  nav button:hover {
+    background: #c53029;
+  }
+  .notification {
+    background: #ffcc00;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    font-weight: bold;
+    text-align: center;
+  }
+  .noselect {
+    user-select:none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>LibraTrack: Smart Library Management System</h1>
+</header>
+<nav class="hidden" id="navBar">
+  <div id="loggedInUser"></div>
+  <button id="logoutBtn" type="button">Logout</button>
+</nav>
+<main>
+  <section id="authSection">
+    <div id="authTabs" style="margin-bottom:1rem;">
+      <button type="button" id="showLoginBtn" class="noselect">Login</button>
+      <button type="button" id="showRegisterBtn" class="noselect">Register</button>
+    </div>
+    <div id="loginFormDiv">
+      <h2>Librarian Login</h2>
+      <form id="loginForm">
+        <div id="loginError" class="error"></div>
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" required autocomplete="username" />
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" required autocomplete="current-password" />
+        <button type="submit">Login</button>
+      </form>
+    </div>
+    <div id="registerFormDiv" class="hidden">
+      <h2>Register Librarian</h2>
+      <form id="registerForm">
+        <div id="registerError" class="error"></div>
+        <label for="registerName">Name</label>
+        <input type="text" id="registerName" required autocomplete="name" />
+        <label for="registerEmail">Email</label>
+        <input type="email" id="registerEmail" required autocomplete="email" />
+        <label for="registerPassword">Password</label>
+        <input type="password" id="registerPassword" required autocomplete="new-password" />
+        <label for="registerPasswordConfirm">Confirm Password</label>
+        <input type="password" id="registerPasswordConfirm" required autocomplete="new-password" />
+        <button type="submit">Register</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="appSection" class="hidden">
+    <div class="logged-in-info">
+      Logged in as <span id="userNameDisplay"></span>.
+    </div>
+
+    <section>
+      <h2>Member Management</h2>
+      <form id="memberForm">
+        <label for="memberName">Member Name</label>
+        <input type="text" id="memberName" placeholder="Enter member's full name" required />
+        <label for="memberEmail">Member Email</label>
+        <input type="email" id="memberEmail" placeholder="Enter member's email" required />
+        <label for="memberSchoolId">School ID</label>
+        <input type="text" id="memberSchoolId" placeholder="Enter school ID (optional)" />
+        <button type="submit">Add Member</button>
+      </form>
+      <table aria-label="List of registered members" id="membersTable" style="margin-top:1rem;">
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>School ID</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Book Management</h2>
+      <form id="bookForm">
+        <label for="bookTitle">Title</label>
+        <input type="text" id="bookTitle" placeholder="Enter book title" required />
+        <label for="bookAuthor">Author</label>
+        <input type="text" id="bookAuthor" placeholder="Enter author name" required />
+        <label for="bookISBN">ISBN</label>
+        <input type="text" id="bookISBN" placeholder="Enter ISBN number" required />
+        <label for="bookCategory">Category</label>
+        <input type="text" id="bookCategory" placeholder="Enter book category or genre (optional)" />
+        <label for="bookCopies">Number of Copies</label>
+        <input type="number" id="bookCopies" min="1" value="1" required />
+        <button type="submit">Add Book</button>
+      </form>
+      <label for="searchBooks">Search Books</label>
+      <input type="text" id="searchBooks" placeholder="Search by title, author, or ISBN" />
+      <table aria-label="List of books" id="booksTable" style="margin-top:1rem;">
+        <thead>
+          <tr>
+            <th>Title</th><th>Author</th><th>ISBN</th><th>Category</th>
+            <th>Available</th><th>Total Copies</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Transactions (Borrow / Return)</h2>
+      <form id="borrowForm">
+        <label for="borrowMember">Select Member</label>
+        <select id="borrowMember" required></select>
+        <label for="borrowBook">Select Book</label>
+        <select id="borrowBook" required></select>
+        <label for="borrowDueDate">Due Date</label>
+        <input type="date" id="borrowDueDate" required />
+        <button type="submit">Borrow Book</button>
+      </form>
+
+      <table aria-label="Borrowed books" id="transactionsTable" style="margin-top:1rem;">
+        <thead>
+          <tr>
+            <th>Book Title</th><th>Member</th><th>Borrow Date</th>
+            <th>Due Date</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  const API_BASE = "http://localhost:8000/api";
+
+  const authSection = document.getElementById('authSection');
+  const loginFormDiv = document.getElementById('loginFormDiv');
+  const registerFormDiv = document.getElementById('registerFormDiv');
+  const showLoginBtn = document.getElementById('showLoginBtn');
+  const showRegisterBtn = document.getElementById('showRegisterBtn');
+  const navBar = document.getElementById('navBar');
+  const userNameDisplay = document.getElementById('userNameDisplay');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const appSection = document.getElementById('appSection');
+
+  const loginForm = document.getElementById('loginForm');
+  const loginEmail = document.getElementById('loginEmail');
+  const loginPassword = document.getElementById('loginPassword');
+  const loginError = document.getElementById('loginError');
+
+  const registerForm = document.getElementById('registerForm');
+  const registerName = document.getElementById('registerName');
+  const registerEmail = document.getElementById('registerEmail');
+  const registerPassword = document.getElementById('registerPassword');
+  const registerPasswordConfirm = document.getElementById('registerPasswordConfirm');
+  const registerError = document.getElementById('registerError');
+
+  const memberForm = document.getElementById('memberForm');
+  const memberName = document.getElementById('memberName');
+  const memberEmail = document.getElementById('memberEmail');
+  const memberSchoolId = document.getElementById('memberSchoolId');
+  const membersTableBody = document.querySelector('#membersTable tbody');
+
+  const bookForm = document.getElementById('bookForm');
+  const bookTitle = document.getElementById('bookTitle');
+  const bookAuthor = document.getElementById('bookAuthor');
+  const bookISBN = document.getElementById('bookISBN');
+  const bookCategory = document.getElementById('bookCategory');
+  const bookCopies = document.getElementById('bookCopies');
+  const booksTableBody = document.querySelector('#booksTable tbody');
+  const searchBooksInput = document.getElementById('searchBooks');
+
+  const borrowForm = document.getElementById('borrowForm');
+  const borrowMemberSelect = document.getElementById('borrowMember');
+  const borrowBookSelect = document.getElementById('borrowBook');
+  const borrowDueDateInput = document.getElementById('borrowDueDate');
+  const transactionsTableBody = document.querySelector('#transactionsTable tbody');
+
+  let authToken = localStorage.getItem('libraToken') || null;
+  let currentUser = null;
+
+  function setAuthToken(token) {
+    authToken = token;
+    if (token) {
+      localStorage.setItem('libraToken', token);
+    } else {
+      localStorage.removeItem('libraToken');
+    }
+  }
+
+  async function apiFetch(url, options = {}) {
+    options.headers = options.headers || {};
+    if (authToken) {
+      options.headers['Authorization'] = `Bearer ${authToken}`;
+    }
+    options.headers['Content-Type'] = 'application/json';
+    const response = await fetch(url, options);
+    return response;
+  }
+
+  function showError(element, message) {
+    element.textContent = message;
+  }
+
+  function clearError(element) {
+    element.textContent = '';
+  }
+
+  showLoginBtn.addEventListener('click', () => {
+    registerFormDiv.classList.add('hidden');
+    loginFormDiv.classList.remove('hidden');
+  });
+  showRegisterBtn.addEventListener('click', () => {
+    loginFormDiv.classList.add('hidden');
+    registerFormDiv.classList.remove('hidden');
+  });
+
+  logoutBtn.addEventListener('click', async () => {
+    if (!authToken) return;
+    try {
+      await apiFetch(`${API_BASE}/logout`, { method: 'POST' });
+    } catch {}
+    logout();
+  });
+
+  function logout() {
+    setAuthToken(null);
+    currentUser = null;
+    appSection.classList.add('hidden');
+    navBar.classList.add('hidden');
+    authSection.classList.remove('hidden');
+    loginForm.reset();
+    registerForm.reset();
+  }
+
+  loginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    clearError(loginError);
+    try {
+      const res = await fetch(`${API_BASE}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: loginEmail.value.trim(),
+          password: loginPassword.value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(loginError, data.message || 'Login failed');
+        return;
+      }
+      setAuthToken(data.token);
+      currentUser = data.user;
+      loginForm.reset();
+      enterApp();
+    } catch (err) {
+      showError(loginError, 'Network error during login');
+    }
+  });
+
+  registerForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    clearError(registerError);
+    if (registerPassword.value !== registerPasswordConfirm.value) {
+      showError(registerError, 'Passwords do not match');
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: registerName.value.trim(),
+          email: registerEmail.value.trim(),
+          password: registerPassword.value,
+          password_confirmation: registerPasswordConfirm.value,
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const errMsg = (typeof data === 'object' && data.message) || 'Registration failed';
+        showError(registerError, errMsg);
+        return;
+      }
+      setAuthToken(data.token);
+      currentUser = data.user;
+      registerForm.reset();
+      enterApp();
+    } catch (err) {
+      showError(registerError, 'Network error during registration');
+    }
+  });
+
+  function enterApp() {
+    authSection.classList.add('hidden');
+    navBar.classList.remove('hidden');
+    appSection.classList.remove('hidden');
+    userNameDisplay.textContent = currentUser.name || '(unnamed)';
+    loadMembers();
+    loadBooks();
+    loadTransactions();
+  }
+
+  async function loadMembers() {
+    try {
+      const res = await apiFetch(`${API_BASE}/members`);
+      const members = await res.json();
+      renderMembers(members);
+      populateMemberSelect(members);
+    } catch {
+      alert('Error loading members');
+    }
+  }
+
+  function renderMembers(members) {
+    membersTableBody.innerHTML = '';
+    members.forEach(m => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(m.name)}</td>
+        <td>${escapeHtml(m.email)}</td>
+        <td>${escapeHtml(m.school_id || '')}</td>
+        <td>
+          <button class="small-btn" data-id="${m.id}">Delete</button>
+        </td>
+      `;
+      membersTableBody.appendChild(tr);
+    });
+  }
+
+  membersTableBody.addEventListener('click', async e => {
+    if (!e.target.matches('button[data-id]')) return;
+    const memberId = e.target.getAttribute('data-id');
+    if (!confirm('Delete this member? This can only be done if no outstanding borrowed books.')) return;
+    try {
+      const res = await apiFetch(`${API_BASE}/members/${memberId}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => null);
+        alert(errorData?.error || 'Failed to delete member');
+        return;
+      }
+      loadMembers();
+      loadTransactions();
+    } catch {
+      alert('Network error deleting member');
+    }
+  });
+
+  memberForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      const res = await apiFetch(`${API_BASE}/members`, {
+        method: 'POST',
+        body: JSON.stringify({
+          name: memberName.value.trim(),
+          email: memberEmail.value.trim(),
+          school_id: memberSchoolId.value.trim() || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.message || data.error || 'Failed to create member');
+        return;
+      }
+      memberForm.reset();
+      loadMembers();
+    } catch {
+      alert('Network error creating member');
+    }
+  });
+
+  function escapeHtml(string) {
+    if (!string) return '';
+    return string.replace(/[&<>"']/g, match =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'}[match])
+    );
+  }
+
+  async function loadBooks(filter = '') {
+    try {
+      const res = await apiFetch(`${API_BASE}/books`);
+      const books = await res.json();
+      renderBooks(books, filter);
+      populateBookSelect(books);
+    } catch {
+      alert('Error loading books');
+    }
+  }
+
+  function renderBooks(books, filter) {
+    const f = filter.trim().toLowerCase();
+    booksTableBody.innerHTML = '';
+    books.forEach(book => {
+      if (f && !(
+        book.title.toLowerCase().includes(f) ||
+        book.author.toLowerCase().includes(f) ||
+        book.isbn.toLowerCase().includes(f)
+      )) {
+        return;
+      }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(book.title)}</td>
+        <td>${escapeHtml(book.author)}</td>
+        <td>${escapeHtml(book.isbn)}</td>
+        <td>${escapeHtml(book.category || '')}</td>
+        <td>${book.available_copies}</td>
+        <td>${book.total_copies}</td>
+        <td>
+          <button class="small-btn" data-id="${book.id}">Delete</button>
+        </td>
+      `;
+      booksTableBody.appendChild(tr);
+    });
+  }
+
+  booksTableBody.addEventListener('click', async e => {
+    if (!e.target.matches('button[data-id]')) return;
+    const bookId = e.target.getAttribute('data-id');
+    if (!confirm('Delete this book? Only allowed if no outstanding borrows.')) return;
+    try {
+      const res = await apiFetch(`${API_BASE}/books/${bookId}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        alert(errData?.error || 'Failed to delete book');
+        return;
+      }
+      loadBooks(searchBooksInput.value);
+      loadTransactions();
+    } catch {
+      alert('Network error deleting book');
+    }
+  });
+
+  bookForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      const res = await apiFetch(`${API_BASE}/books`, {
+        method: 'POST',
+        body: JSON.stringify({
+          title: bookTitle.value.trim(),
+          author: bookAuthor.value.trim(),
+          isbn: bookISBN.value.trim(),
+          category: bookCategory.value.trim() || null,
+          total_copies: parseInt(bookCopies.value, 10) || 1
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.message || data.error || 'Failed to create book');
+        return;
+      }
+      bookForm.reset();
+      loadBooks(searchBooksInput.value);
+    } catch {
+      alert('Network error creating book');
+    }
+  });
+
+  searchBooksInput.addEventListener('input', () => {
+    loadBooks(searchBooksInput.value);
+  });
+
+  function populateMemberSelect(members) {
+    borrowMemberSelect.innerHTML = '';
+    members.forEach(m => {
+      const option = document.createElement('option');
+      option.value = m.id;
+      option.textContent = m.name + (m.school_id ? ` (${m.school_id})` : '');
+      borrowMemberSelect.appendChild(option);
+    });
+  }
+  function populateBookSelect(books) {
+    borrowBookSelect.innerHTML = '';
+    books.forEach(b => {
+      if (b.available_copies > 0) {
+        const option = document.createElement('option');
+        option.value = b.id;
+        option.textContent = `${b.title} (${b.available_copies} available)`;
+        borrowBookSelect.appendChild(option);
+      }
+    });
+  }
+
+  async function loadTransactions() {
+    try {
+      const res = await apiFetch(`${API_BASE}/transactions`);
+      const transactions = await res.json();
+      renderTransactions(transactions);
+    } catch {
+      alert('Error loading transactions');
+    }
+  }
+
+  function renderTransactions(transactions) {
+    transactionsTableBody.innerHTML = '';
+    const today = new Date();
+    transactions.forEach(t => {
+      const borrowDate = new Date(t.borrow_date);
+      const dueDate = new Date(t.due_date);
+      const isOverdue = !t.return_date && dueDate < today;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(t.book.title)}</td>
+        <td>${escapeHtml(t.member.name)}</td>
+        <td>${borrowDate.toISOString().split('T')[0]}</td>
+        <td>${dueDate.toISOString().split('T')[0]}</td>
+        <td class="${isOverdue ? 'overdue' : ''}">
+          ${t.return_date ? 'Returned' : (isOverdue ? 'Overdue' : 'Borrowed')}
+        </td>
+        <td></td>
+      `;
+      const actionTd = tr.querySelector('td:last-child');
+      if (!t.return_date) {
+        const returnBtn = document.createElement('button');
+        returnBtn.textContent = 'Return';
+        returnBtn.className = 'small-btn';
+        returnBtn.addEventListener('click', () => returnBook(t.id));
+        actionTd.appendChild(returnBtn);
+      } else {
+        actionTd.textContent = '-';
+      }
+      transactionsTableBody.appendChild(tr);
+    });
+  }
+
+  borrowForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const memberId = borrowMemberSelect.value;
+    const bookId = borrowBookSelect.value;
+    const dueDate = borrowDueDateInput.value;
+    if (!memberId || !bookId || !dueDate) {
+      alert('Please fill all borrow form fields');
+      return;
+    }
+    if (new Date(dueDate) <= new Date()) {
+      alert('Due date must be in the future');
+      return;
+    }
+    try {
+      const res = await apiFetch(`${API_BASE}/borrow`, {
+        method: 'POST',
+        body: JSON.stringify({
+          member_id: memberId,
+          book_id: bookId,
+          due_date: dueDate
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.message || data.error || 'Failed to borrow book');
+        return;
+      }
+      borrowForm.reset();
+      loadBooks(searchBooksInput.value);
+      loadTransactions();
+    } catch {
+      alert('Network error borrowing book');
+    }
+  });
+
+  async function returnBook(transactionId) {
+    if (!confirm('Confirm returning this book?')) return;
+    try {
+      const res = await apiFetch(`${API_BASE}/return/${transactionId}`, { method: 'POST' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        alert(data?.error || 'Failed to return book');
+        return;
+      }
+      loadBooks(searchBooksInput.value);
+      loadTransactions();
+    } catch {
+      alert('Network error returning book');
+    }
+  }
+
+  if (authToken) {
+    currentUser = { name: 'Librarian' };
+    enterApp();
+  }
+})();
+</script>
+</body>
+</html>
